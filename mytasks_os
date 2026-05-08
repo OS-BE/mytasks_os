@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Team Task OS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#111;--s:#1c1c1c;--b:#2a2a2a;--b2:#3a3a3a;--t:#e8e8e8;--t2:#999;--t3:#555;--r:8px}
+body{background:var(--bg);color:var(--t);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px}
+#app{max-width:880px;margin:0 auto;padding:16px}
+.center-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;margin:-16px}
+.auth-box{background:var(--s);border:1px solid var(--b2);border-radius:14px;padding:28px 24px;width:100%;max-width:340px;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.ttl{font-size:18px;font-weight:600}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;padding-bottom:8px}
+.tabs-co{display:flex;gap:5px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--b);margin-bottom:12px}
+.tab{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border:1px solid var(--b2);border-radius:20px;background:transparent;color:var(--t2);font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.tab:hover{color:var(--t)}
+.tab.act{background:var(--t);color:#111;border-color:transparent}
+.tab.act-red{background:#c0392b;color:#fff;border-color:transparent}
+.tab.act-blue{background:#1a4a8a;color:#fff;border-color:transparent}
+.tab.act-green{background:#1a7a5a;color:#fff;border-color:transparent}
+.tab .cnt{font-size:10px;background:rgba(255,255,255,.1);padding:1px 5px;border-radius:9px}
+.tab.act .cnt,.tab.act-blue .cnt,.tab.act-red .cnt,.tab.act-green .cnt{background:rgba(0,0,0,.2)}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;display:inline-block}
+.dashed{border-style:dashed!important;color:var(--t3)!important}
+.mode-toggle{display:inline-flex;border:1px solid var(--b2);border-radius:20px;overflow:hidden}
+.mode-btn{padding:4px 12px;cursor:pointer;background:transparent;color:var(--t2);border:none;font-family:inherit;font-size:12px;white-space:nowrap}
+.mode-btn.on{background:#1a4a8a;color:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.sc{background:var(--s);border-radius:var(--r);padding:10px 12px}
+.sc.red{background:rgba(220,50,50,.12);border:1px solid rgba(220,50,50,.25)}
+.sc .lbl{font-size:11px;color:var(--t2)}
+.sc .val{font-size:20px;font-weight:600}
+.sc.red .lbl,.sc.red .val{color:#e05555}
+.fbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.fbar label{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.04em}
+select{padding:4px 8px;border:1px solid var(--b2);border-radius:6px;font-size:12px;background:var(--s);color:var(--t);font-family:inherit;cursor:pointer}
+.grp{margin-bottom:18px}
+.gh{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:var(--r);margin-bottom:7px;background:var(--s);border-left:3px solid var(--gc,#555)}
+.gn{font-weight:500;flex:1;font-size:14px}
+.ge{font-size:11px;color:var(--t3);cursor:pointer;padding:1px 6px;border-radius:4px}
+.ge:hover{background:var(--b2);color:var(--t)}
+.card{background:var(--s);border:1px solid var(--b);border-radius:var(--r);padding:11px 13px;margin-bottom:6px;cursor:pointer;display:flex;gap:10px}
+.card:hover{border-color:var(--b2)}
+.card.done{opacity:.55}
+.cn{font-size:12px;color:var(--t3);width:24px;flex-shrink:0;padding-top:2px}
+.cb{flex:1;min-width:0}
+.ct{font-size:14px;font-weight:500;line-height:1.35;margin-bottom:4px}
+.ct.done{text-decoration:line-through}
+.cd{font-size:12px;color:var(--t2);line-height:1.4;margin-bottom:4px}
+.tags{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.tag{font-size:11px;padding:2px 7px;border-radius:5px;font-weight:500;white-space:nowrap}
+.t-ui{background:rgba(208,48,48,.22);color:#e05555}
+.t-uni{background:rgba(210,130,50,.22);color:#d4853a}
+.t-niu{background:rgba(55,138,221,.22);color:#378ADD}
+.t-sass{background:rgba(160,100,220,.18);color:#b07ee8}
+.t-ssched{background:rgba(55,138,221,.12);color:#6aabdd}
+.t-sinp{background:rgba(55,138,221,.22);color:#378ADD}
+.t-sdone{background:rgba(30,160,120,.18);color:#1D9E75}
+.t-dov{background:#c0392b;color:#fff}
+.t-du{background:rgba(220,60,60,.18);color:#e05555}
+.t-dw{background:rgba(210,130,50,.18);color:#d4853a}
+.t-dok{background:rgba(30,160,120,.15);color:#1D9E75}
+.lnkbdg{font-size:11px;padding:2px 7px;border-radius:5px;font-weight:500;white-space:nowrap;background:rgba(55,138,221,.15);color:#378ADD;text-decoration:none}
+.lnkbdg:hover{opacity:.8}
+.attbdg{font-size:11px;padding:2px 7px;border-radius:5px;font-weight:500;white-space:nowrap;background:rgba(255,255,255,.07);color:var(--t2);cursor:pointer;border:none;font-family:inherit}
+.attbdg:hover{background:var(--b2)}
+.prog{height:3px;background:var(--b);border-radius:2px;margin-top:6px;overflow:hidden}
+.progf{height:100%;border-radius:2px;background:#378ADD}
+.progf.full{background:#1D9E75}
+.stars{display:inline-flex;gap:1px;vertical-align:middle}
+.star{font-size:18px;line-height:1;cursor:pointer;transition:transform .1s}
+.star:hover{transform:scale(1.2)}
+.star.ro{cursor:default}
+.star.ro:hover{transform:none}
+.rating-row{margin-top:8px;padding-top:8px;border-top:1px solid var(--b);display:flex;align-items:center;gap:8px}
+.empty{text-align:center;padding:48px 20px;color:var(--t3);font-size:13px}
+.btn{padding:5px 12px;border:1px solid var(--b2);border-radius:6px;background:transparent;color:var(--t);font-size:13px;cursor:pointer;font-family:inherit}
+.btn:hover{background:var(--b2)}
+.btn.p{background:var(--t)!important;color:#111!important;border-color:transparent!important}
+.btn.p:hover{opacity:.88}
+.btn.sm{padding:3px 8px;font-size:12px}
+.btn.d{color:#e05555!important;border-color:transparent!important}
+.btn.d:hover{background:rgba(220,60,60,.12)!important}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:flex-start;justify-content:center;z-index:100;padding:20px 14px 60px;overflow-y:auto}
+.modal{background:#1e1e1e;border:1px solid var(--b2);border-radius:10px;width:100%;max-width:500px;box-shadow:0 16px 60px rgba(0,0,0,.6)}
+.mh{padding:12px 16px;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between}
+.mh h2{font-size:15px;font-weight:500}
+.mb{padding:14px 16px;max-height:65vh;overflow-y:auto}
+.mf{padding:10px 16px;border-top:1px solid var(--b);display:flex;justify-content:space-between;align-items:center}
+.fi{margin-bottom:10px}
+.fi label{display:block;font-size:12px;color:var(--t2);margin-bottom:3px}
+.inp,.sel,.ta{width:100%;padding:7px 10px;border:1px solid var(--b2);border-radius:6px;background:#111;color:var(--t);font-family:inherit;font-size:13px}
+.inp:focus,.sel:focus,.ta:focus{outline:none;border-color:#666}
+.ta{resize:vertical;min-height:55px}
+.r2{display:flex;gap:10px}
+.r2 .fi{flex:1}
+.sr{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--b)}
+.sr:last-child{border-bottom:none}
+.srtxt{flex:1;font-size:13px}
+.srtxt.done{text-decoration:line-through;color:var(--t3)}
+.lrow{display:flex;align-items:center;gap:7px;padding:6px 8px;border:1px solid var(--b);border-radius:var(--r);margin-bottom:5px;background:#151515}
+.lrow .ln{flex:1;min-width:0}
+.lrow .ln-name{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow .ln-url{font-size:11px;color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow .lx{cursor:pointer;color:var(--t3);padding:0 4px;font-size:15px;line-height:1;background:none;border:none}
+.lrow .lx:hover{color:#e05555}
+.swrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.sw{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2.5px solid transparent;display:inline-block}
+.sw.sel{border-color:var(--t)}
+.nolabel{font-size:12px;color:var(--t3);font-style:italic;padding:3px 0}
+input[type=file]{color:var(--t2);font-size:12px;width:100%}
+input[type=file]::file-selector-button{padding:4px 9px;border:1px solid var(--b2);border-radius:6px;background:#111;color:var(--t);font-family:inherit;font-size:12px;cursor:pointer;margin-right:7px}
+.urow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--b)}
+.urow:last-child{border-bottom:none}
+.uav{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;color:#fff}
+.role-badge{font-size:10px;padding:1px 6px;border-radius:10px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.rb-admin{background:rgba(186,117,23,.25);color:#BA7517}
+.rb-manager{background:rgba(127,119,221,.25);color:#a0a0e8}
+.rb-user{background:rgba(255,255,255,.07);color:var(--t3)}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.cal-nav h2{font-size:16px;font-weight:600}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:16px}
+.cal-dow{text-align:center;font-size:11px;color:var(--t3);padding:4px 0;text-transform:uppercase}
+.cal-day{min-height:50px;background:var(--s);border-radius:6px;padding:5px 6px;cursor:pointer;border:1px solid transparent}
+.cal-day:hover{border-color:var(--b2)}
+.cal-day.empty{background:transparent;cursor:default}
+.cal-day.today{border-color:#378ADD}
+.cal-day.selected{border-color:var(--t);background:var(--b)}
+.cal-dn{font-size:12px;color:var(--t2);margin-bottom:3px}
+.cal-day.today .cal-dn{color:#378ADD;font-weight:700}
+.cal-dots{display:flex;gap:2px;flex-wrap:wrap}
+.cal-dot{width:5px;height:5px;border-radius:50%}
+.cal-day-tasks{background:var(--s);border-radius:var(--r);padding:14px}
+.cal-day-tasks h3{font-size:14px;font-weight:500;margin-bottom:10px}
+.status-note{margin-top:14px;padding:12px 14px;background:#151515;border:1px solid var(--b);border-radius:var(--r);font-size:13px;line-height:1.75;color:var(--t2)}
+.status-note strong{color:var(--t)}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var COLS=['#7F77DD','#1D9E75','#D85A30','#D4537E','#378ADD','#639922','#BA7517','#888780'];
+var UCOLS=['#7F77DD','#378ADD','#1D9E75','#D85A30','#D4537E','#BA7517','#639922','#9B59B6'];
+var MAX_FILE=2*1024*1024;
+var PRI={ui:{l:'Urgent & Important',s:'U+I',cls:'t-ui'},uni:{l:'Urgent, Not Important',s:'U,!I',cls:'t-uni'},niu:{l:'Important, Not Urgent',s:'I,!U',cls:'t-niu'}};
+var PRI_ORD={ui:0,uni:1,niu:2};
+var ST_CLS={assigned:'t-sass',scheduled:'t-ssched',inprogress:'t-sinp',done:'t-sdone'};
+var ST_LBL={assigned:'Assigned',scheduled:'Scheduled',inprogress:'In Progress',done:'Completed'};
+function normSt(s){return s==='todo'?'scheduled':s||'assigned';}
+
+var S={users:[],tasks:[],cos:[],currentUser:null,authScreen:'welcome',view:'all',modal:null,eT:null,eC:null,eU:null,fPri:'all',fSt:'all',fUser:'all',calYear:new Date().getFullYear(),calMonth:new Date().getMonth(),calDay:null};
+
+// ── Persistence ───────────────────────────────────────────────────────────────
+function load(){
+  try{S.users=JSON.parse(localStorage.getItem('tm_users')||'[]');}catch(e){S.users=[];}
+  try{S.tasks=JSON.parse(localStorage.getItem('tm_tasks')||'[]');}catch(e){S.tasks=[];}
+  try{S.cos=JSON.parse(localStorage.getItem('tm_cos')||'[]');}catch(e){S.cos=[];}
+  try{var u=localStorage.getItem('tm_session');if(u)S.currentUser=JSON.parse(u);}catch(e){}
+}
+function saveTasks(){try{localStorage.setItem('tm_tasks',JSON.stringify(S.tasks));localStorage.setItem('tm_cos',JSON.stringify(S.cos));}catch(e){alert('Storage full.');}}
+function saveUsers(){try{localStorage.setItem('tm_users',JSON.stringify(S.users));}catch(e){}}
+function saveSession(){if(S.currentUser)localStorage.setItem('tm_session',JSON.stringify(S.currentUser));else localStorage.removeItem('tm_session');}
+
+// ── Utilities ─────────────────────────────────────────────────────────────────
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function esc(s){return s?String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'):''; }
+function gCo(id){return S.cos.find(function(c){return c.id===id;});}
+function gUser(id){return S.users.find(function(u){return u.id===id;});}
+function uCol(id){var i=S.users.findIndex(function(u){return u.id===id;});return i>=0?UCOLS[i%UCOLS.length]:'#666';}
+function ini(n){return n?n.charAt(0).toUpperCase():'?';}
+function pOrd(p){return PRI_ORD[p]!==undefined?PRI_ORD[p]:9;}
+function dLeft(dl){if(!dl)return null;var n=new Date();n.setHours(0,0,0,0);var d=new Date(dl);d.setHours(0,0,0,0);return Math.round((d-n)/86400000);}
+function dInfo(dl){if(!dl)return null;var d=dLeft(dl);var dt=new Date(dl).toLocaleDateString('en-GB',{day:'numeric',month:'short'});if(d<0)return{l:'Overdue \xb7 '+dt,c:'t-dov'};if(d===0)return{l:'Today \xb7 '+dt,c:'t-du'};if(d===1)return{l:'Tomorrow \xb7 '+dt,c:'t-dw'};if(d<=3)return{l:d+'d \xb7 '+dt,c:'t-dw'};return{l:d+'d \xb7 '+dt,c:'t-dok'};}
+function isoDate(y,m,d){return y+'-'+(m+1<10?'0':'')+(m+1)+'-'+(d<10?'0':'')+d;}
+function todayIso(){var n=new Date();return isoDate(n.getFullYear(),n.getMonth(),n.getDate());}
+function fmtSize(b){return b<1024?b+'B':b<1048576?(b/1024).toFixed(1)+'KB':(b/1048576).toFixed(1)+'MB';}
+function sortT(arr){return arr.slice().sort(function(a,b){var p=pOrd(a.priority)-pOrd(b.priority);if(p)return p;var da=a.deadline?dLeft(a.deadline):9999,db=b.deadline?dLeft(b.deadline):9999;return da-db;});}
+function roleBadge(r){var m={admin:'rb-admin',manager:'rb-manager',user:'rb-user'};return'<span class="role-badge '+(m[r]||'rb-user')+'">'+r+'</span>';}
+function teamIds(mid){return S.users.filter(function(u){return u.managerId===mid;}).map(function(u){return u.id;});}
+function canRate(){return S.currentUser&&(S.currentUser.role==='manager'||S.currentUser.role==='admin');}
+
+function starHtml(taskId,rating,editable){
+  var h='<span class="stars">';
+  for(var i=1;i<=5;i++){
+    var on=i<=(rating||0);
+    var col=on?'#f0a030':'#3a3a3a';
+    if(editable){
+      h+='<span class="star" onclick="event.stopPropagation();setRating(\''+taskId+'\','+i+')" style="color:'+col+'" title="'+i+' star'+(i>1?'s':'')+'">'+(on?'\u2605':'\u2606')+'</span>';
+    }else{
+      h+='<span class="star ro" style="color:'+col+'">'+(on?'\u2605':'\u2606')+'</span>';
+    }
+  }
+  h+='</span>';
+  return h;
+}
+
+function setRating(taskId,stars){
+  var t=S.tasks.find(function(x){return x.id===taskId;});
+  if(!t)return;
+  t.rating=(t.rating===stars)?0:stars;
+  saveTasks();render();
+}
+
+function visibleTasks(){
+  if(!S.currentUser)return[];
+  var u=S.currentUser;
+  if(u.role==='admin')return S.tasks;
+  if(u.role==='manager'&&u.managerMode){var ids=teamIds(u.id);ids.push(u.id);return S.tasks.filter(function(t){return t.assignedTo&&ids.indexOf(t.assignedTo)!==-1;});}
+  return S.tasks.filter(function(t){return t.assignedTo===u.id;});
+}
+function visibleCos(){
+  if(!S.currentUser)return[];
+  if(S.currentUser.role==='admin')return S.cos;
+  var vt=visibleTasks(),cset={};
+  vt.forEach(function(t){if(t.companyId)cset[t.companyId]=true;});
+  return S.cos.filter(function(c){return cset[c.id];});
+}
+function getFiltered(){
+  var f=visibleTasks(),iso=todayIso();
+  if(S.view==='today')return f.filter(function(t){return t.status!=='done'&&t.deadline===iso;});
+  if(S.view==='overdue')return f.filter(function(t){return t.status!=='done'&&t.deadline&&dLeft(t.deadline)<0;});
+  if(S.view==='briefing')return f.filter(function(t){return t.status!=='done';});
+  if(S.view==='completed')return f.filter(function(t){return t.status==='done';});
+  if(S.view==='calendar')return f;
+  if(S.view!=='all')f=f.filter(function(t){return t.companyId===S.view;});
+  if(S.fPri!=='all')f=f.filter(function(t){return t.priority===S.fPri;});
+  if(S.fSt!=='all')f=f.filter(function(t){return normSt(t.status)===S.fSt;});
+  return f;
+}
+
+// ── Auth ──────────────────────────────────────────────────────────────────────
+function doSetup(){
+  var name=((document.getElementById('sName')||{}).value||'').trim();
+  var pass=((document.getElementById('sPass')||{}).value||'').trim();
+  var conf=((document.getElementById('sCPass')||{}).value||'').trim();
+  var err=document.getElementById('sErr');
+  if(!name||!pass){err.textContent='Please fill in all fields.';err.style.display='block';return;}
+  if(pass!==conf){err.textContent='Passwords do not match.';err.style.display='block';return;}
+  if(S.users.find(function(u){return u.name===name;})){err.textContent='Name already taken.';err.style.display='block';return;}
+  S.users.push({id:uid(),name:name,password:pass,role:'admin'});
+  saveUsers();S.authScreen='welcome';render();
+}
+function doLogin(){
+  var name=((document.getElementById('lName')||{}).value||'').trim();
+  var pass=((document.getElementById('lPass')||{}).value||'').trim();
+  var u=S.users.find(function(x){return x.name===name&&x.password===pass;});
+  var err=document.getElementById('lErr');
+  if(!u){err.style.display='block';return;}
+  S.currentUser={id:u.id,name:u.name,role:u.role,managerMode:u.role==='manager'};
+  saveSession();render();
+}
+function doLogout(){S.currentUser=null;saveSession();render();}
+function toggleMode(){if(!S.currentUser||S.currentUser.role!=='manager')return;S.currentUser.managerMode=!S.currentUser.managerMode;saveSession();render();}
+function pickDate(){var el=document.getElementById('mDl');if(!el)return;try{el.showPicker();}catch(e){el.focus();el.click();}}
+
+// ── Render ────────────────────────────────────────────────────────────────────
+function render(){
+  var el=document.getElementById('app');
+  if(!S.currentUser){
+    if(S.authScreen==='login')el.innerHTML=loginHtml();
+    else if(S.authScreen==='setup')el.innerHTML=setupHtml();
+    else el.innerHTML=welcomeHtml();
+    return;
+  }
+  el.innerHTML=mainHtml();
+}
+
+function welcomeHtml(){
+  return'<div class="center-wrap"><div class="auth-box" style="text-align:center">'+
+    '<div style="font-size:42px;margin-bottom:18px">\ud83d\udccb</div>'+
+    '<h1 style="font-size:24px;font-weight:700;margin-bottom:8px;line-height:1.3">Welcome to<br>Team Task OS</h1>'+
+    '<p style="font-size:13px;color:var(--t2);margin-bottom:30px;line-height:1.6">Manage tasks and teams,<br>all in one place.</p>'+
+    '<button class="btn p" style="width:100%;padding:11px;font-size:14px;margin-bottom:10px" onclick="S.authScreen=\'login\';render()">Login</button>'+
+    '<button class="btn" style="width:100%;padding:11px;font-size:14px" onclick="S.authScreen=\'setup\';render()">Create New Admin Account</button>'+
+    '</div></div>';
+}
+function setupHtml(){
+  return'<div class="center-wrap"><div class="auth-box">'+
+    '<div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">'+
+    '<button class="btn sm" onclick="S.authScreen=\'welcome\';render()" style="padding:2px 8px;font-size:18px;border:none;color:var(--t2)">\u2190</button>'+
+    '<h1 style="font-size:18px;font-weight:600">Create Admin Account</h1></div>'+
+    '<p style="font-size:12px;color:var(--t2);margin-bottom:16px;line-height:1.5">This will be the administrator account for your Team Task OS.</p>'+
+    '<div class="fi"><label>Full Name</label><input class="inp" id="sName" type="text" placeholder="Your name" onkeydown="if(event.key===\'Enter\')doSetup()"></div>'+
+    '<div class="fi"><label>Password</label><input class="inp" id="sPass" type="password" placeholder="Choose a password" onkeydown="if(event.key===\'Enter\')doSetup()"></div>'+
+    '<div class="fi"><label>Confirm Password</label><input class="inp" id="sCPass" type="password" placeholder="Repeat password" onkeydown="if(event.key===\'Enter\')doSetup()"></div>'+
+    '<div id="sErr" style="color:#e05555;font-size:12px;margin-bottom:8px;display:none"></div>'+
+    '<button class="btn p" style="width:100%;padding:9px" onclick="doSetup()">Create Admin Account</button>'+
+    '</div></div>';
+}
+function loginHtml(){
+  return'<div class="center-wrap"><div class="auth-box">'+
+    '<div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">'+
+    '<button class="btn sm" onclick="S.authScreen=\'welcome\';render()" style="padding:2px 8px;font-size:18px;border:none;color:var(--t2)">\u2190</button>'+
+    '<h1 style="font-size:18px;font-weight:600">Sign In</h1></div>'+
+    '<div class="fi"><label>Name</label><input class="inp" id="lName" type="text" placeholder="Your name" onkeydown="if(event.key===\'Enter\')doLogin()"></div>'+
+    '<div class="fi"><label>Password</label><input class="inp" id="lPass" type="password" placeholder="Your password" onkeydown="if(event.key===\'Enter\')doLogin()"></div>'+
+    '<div id="lErr" style="color:#e05555;font-size:12px;margin-bottom:8px;display:none">\u26a0 Incorrect name or password.</div>'+
+    '<button class="btn p" style="width:100%;padding:9px" onclick="doLogin()">Sign In</button>'+
+    '</div></div>';
+}
+function mainHtml(){
+  return hdr()+tabs()+(S.view!=='calendar'?fbar():'')+
+    '<div>'+content()+'</div>'+(S.modal?modal():'');
+}
+
+function hdr(){
+  var vt=visibleTasks();
+  var ovd=vt.filter(function(t){return t.status!=='done'&&t.deadline&&dLeft(t.deadline)<0;}).length;
+  var col=uCol(S.currentUser.id);
+  var modeToggle='';
+  if(S.currentUser.role==='manager'){
+    modeToggle='<div class="mode-toggle">'+
+      '<button class="mode-btn'+(S.currentUser.managerMode?' on':'')+'" onclick="if(!'+S.currentUser.managerMode+')toggleMode()">\ud83d\udc65 Team</button>'+
+      '<button class="mode-btn'+(!S.currentUser.managerMode?' on':'')+'" onclick="if('+S.currentUser.managerMode+')toggleMode()">\ud83d\udc64 My Tasks</button>'+
+      '</div>';
+  }
+  return'<div class="hdr">'+
+    '<div style="display:flex;align-items:center;gap:9px"><span class="ttl">Team Task OS</span>'+(ovd?'<span class="tag t-dov">'+ovd+' overdue</span>':'')+'</div>'+
+    '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+modeToggle+
+    '<div style="display:inline-flex;align-items:center;gap:6px;background:var(--s);border:1px solid var(--b2);border-radius:20px;padding:4px 10px 4px 5px">'+
+    '<span style="width:22px;height:22px;border-radius:50%;background:'+col+';display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff">'+ini(S.currentUser.name)+'</span>'+
+    '<span style="font-size:12px">'+esc(S.currentUser.name)+'</span> '+roleBadge(S.currentUser.role)+'</div>'+
+    (S.currentUser.role==='admin'?'<button class="btn sm" onclick="openUsersModal()">\ud83d\udc65 Users</button>':'')+
+    '<button class="btn sm" onclick="exportData()">\u21e9 Export</button>'+
+    '<label class="btn sm" style="cursor:pointer">\u21ea Import<input type="file" accept=".json" style="display:none" onchange="importData(this)"></label>'+
+    '<button class="btn p sm" onclick="ntM()">+ Task</button>'+
+    '<button class="btn sm" onclick="doLogout()">Sign out</button>'+
+    '</div></div>';
+}
+
+function tabs(){
+  var vt=visibleTasks(),iso=todayIso();
+  var tCnt=vt.filter(function(t){return t.status!=='done'&&t.deadline===iso;}).length;
+  var oCnt=vt.filter(function(t){return t.status!=='done'&&t.deadline&&dLeft(t.deadline)<0;}).length;
+  var dCnt=vt.filter(function(t){return t.status==='done';}).length;
+  var fixed=[
+    {id:'all',lb:'All tasks',extra:'',st:''},
+    {id:'today',lb:'Today',extra:tCnt?'<span class="cnt">'+tCnt+'</span>':'',st:'blue'},
+    {id:'overdue',lb:'Overdue',extra:oCnt?'<span class="cnt">'+oCnt+'</span>':'',st:'red'},
+    {id:'briefing',lb:'Tomorrow',extra:'',st:''},
+    {id:'completed',lb:'\u2713 Completed',extra:dCnt?'<span class="cnt">'+dCnt+'</span>':'',st:'green'},
+    {id:'calendar',lb:'\ud83d\udcc5 Calendar',extra:'',st:''}
+  ];
+  var vt2=fixed.map(function(v){var act=S.view===v.id,cls='tab'+(act?(v.st==='red'?' act-red':v.st==='blue'?' act-blue':v.st==='green'?' act-green':' act'):'');return'<button class="'+cls+'" onclick="sv(\''+v.id+'\')">'+v.lb+(v.extra?' '+v.extra:'')+'</button>';}).join('');
+  var vc=visibleCos();
+  var ct=vc.map(function(c){var cnt=vt.filter(function(t){return t.companyId===c.id&&t.status!=='done';}).length;return'<button class="tab'+(S.view===c.id?' act':'')+'" onclick="sv(\''+c.id+'\')" oncontextmenu="event.preventDefault();ecoM(\''+c.id+'\')"><span class="dot" style="background:'+c.color+'"></span>'+esc(c.name)+'<span class="cnt">'+cnt+'</span></button>';}).join('');
+  var addCo=S.currentUser.role==='admin'?'<button class="tab dashed" onclick="ncoM()">+ Company</button>':'';
+  return'<div class="tabs">'+vt2+'</div><div class="tabs-co">'+ct+addCo+'</div>';
+}
+
+function fbar(){
+  if(S.view==='briefing'||S.view==='overdue'||S.view==='today'||S.view==='completed')return'';
+  var memberFilter='';
+  if(S.currentUser.role==='admin'||(S.currentUser.role==='manager'&&S.currentUser.managerMode)){
+    var opts='<option value="all">All members</option>';
+    var pool=S.currentUser.role==='admin'?S.users:S.users.filter(function(u){return u.id===S.currentUser.id||u.managerId===S.currentUser.id;});
+    pool.forEach(function(u){opts+='<option value="'+u.id+'"'+(S.fUser===u.id?' selected':'')+'>'+esc(u.name)+'</option>';});
+    memberFilter='<select onchange="S.fUser=this.value;render()">'+opts+'</select>';
+  }
+  return'<div class="fbar"><label>Filter</label>'+
+    '<select onchange="S.fPri=this.value;render()">'+
+    '<option value="all"'+(S.fPri==='all'?' selected':'')+'>All priorities</option>'+
+    '<option value="ui"'+(S.fPri==='ui'?' selected':'')+'>Urgent &amp; Important</option>'+
+    '<option value="uni"'+(S.fPri==='uni'?' selected':'')+'>Urgent, Not Important</option>'+
+    '<option value="niu"'+(S.fPri==='niu'?' selected':'')+'>Important, Not Urgent</option></select>'+
+    '<select onchange="S.fSt=this.value;render()">'+
+    '<option value="all"'+(S.fSt==='all'?' selected':'')+'>All statuses</option>'+
+    '<option value="assigned"'+(S.fSt==='assigned'?' selected':'')+'>Assigned</option>'+
+    '<option value="scheduled"'+(S.fSt==='scheduled'?' selected':'')+'>Scheduled</option>'+
+    '<option value="inprogress"'+(S.fSt==='inprogress'?' selected':'')+'>In Progress</option>'+
+    '<option value="done"'+(S.fSt==='done'?' selected':'')+'>Completed</option></select>'+
+    memberFilter+'</div>';
+}
+
+function stats(){
+  var vt=visibleTasks();
+  var tot=vt.length,act=vt.filter(function(t){return t.status!=='done';}).length;
+  var dn=vt.filter(function(t){return t.status==='done';}).length;
+  var ovd=vt.filter(function(t){return t.status!=='done'&&t.deadline&&dLeft(t.deadline)<0;}).length;
+  return'<div class="stats">'+
+    '<div class="sc"><div class="lbl">Total</div><div class="val">'+tot+'</div></div>'+
+    '<div class="sc"><div class="lbl">Active</div><div class="val">'+act+'</div></div>'+
+    '<div class="sc"><div class="lbl">Completed</div><div class="val">'+dn+'</div></div>'+
+    '<div class="sc'+(ovd?' red':'')+'"><div class="lbl">Overdue</div><div class="val">'+ovd+'</div></div>'+
+    '</div>';
+}
+
+function content(){
+  if(S.view==='calendar')return calView();
+  var f=getFiltered();
+  if(S.fUser&&S.fUser!=='all'&&S.view!=='completed')f=f.filter(function(t){return t.assignedTo===S.fUser;});
+
+  if(S.view==='today'){
+    var fmt=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+    var h='<div style="padding-bottom:10px;border-bottom:1px solid var(--b);margin-bottom:12px"><div style="font-size:16px;font-weight:500;color:#378ADD">\u2600 Today \u2014 '+fmt+'</div><div style="font-size:12px;color:var(--t2);margin-top:2px">'+f.length+' task'+(f.length!==1?'s':'')+' due today</div></div>';
+    return f.length?h+renderGroups(f):h+'<div class="empty">Nothing due today!</div>';
+  }
+  if(S.view==='overdue'){
+    var h='<div style="padding-bottom:10px;border-bottom:1px solid var(--b);margin-bottom:12px"><div style="font-size:16px;font-weight:500;color:#e05555">\u26a0 Overdue Tasks</div><div style="font-size:12px;color:var(--t2);margin-top:2px">'+f.length+' task'+(f.length!==1?'s':'')+' past deadline</div></div>';
+    return f.length?h+renderGroups(f):h+'<div class="empty">No overdue tasks \u2014 great!</div>';
+  }
+  if(S.view==='briefing'){
+    var tom=new Date(Date.now()+86400000).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+    var h='<div style="padding-bottom:10px;border-bottom:1px solid var(--b);margin-bottom:12px"><div style="font-size:16px;font-weight:500">Ready for '+tom+'</div><div style="font-size:12px;color:var(--t2);margin-top:2px">'+f.length+' active task'+(f.length!==1?'s':'')+'</div></div>';
+    return f.length?h+renderGroups(f):h+'<div class="empty">All caught up!</div>';
+  }
+  if(S.view==='completed'){
+    var rated=f.filter(function(t){return t.rating>0;});
+    var avgRating=rated.length?Math.round(rated.reduce(function(s,t){return s+(t.rating||0);},0)/rated.length*10)/10:null;
+    var rateNote=canRate()?'<span style="font-size:12px;color:var(--t2);margin-left:10px">Click stars to rate</span>':'';
+    var h='<div style="padding-bottom:10px;border-bottom:1px solid var(--b);margin-bottom:12px;display:flex;align-items:center;flex-wrap:wrap;gap:10px">'+
+      '<div><div style="font-size:16px;font-weight:500;color:#1D9E75">\u2713 Completed Tasks</div>'+
+      '<div style="font-size:12px;color:var(--t2);margin-top:2px">'+f.length+' task'+(f.length!==1?'s':(f.length?'':'s'))+' completed'+
+      (avgRating?' \u00b7 Avg rating: '+avgRating+'/5':'')+
+      '</div></div>'+rateNote+'</div>';
+    return f.length?h+renderGroups(f):h+'<div class="empty">No completed tasks yet.</div>';
+  }
+
+  var st=stats();
+  if(!f.length){if(!visibleTasks().length)return st+'<div class="empty">No tasks assigned to you yet.</div>';return st+'<div class="empty">No tasks match the current filter.</div>';}
+  if(S.view!=='all'){var co=gCo(S.view);if(co)return st+renderTasks(sortT(f));}
+  return st+renderGroups(f);
+}
+
+// ── Calendar ──────────────────────────────────────────────────────────────────
+function calView(){
+  var MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var DW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  var y=S.calYear,m=S.calMonth,tIso=todayIso();
+  var startDow=(new Date(y,m,1).getDay()+6)%7,total=new Date(y,m+1,0).getDate();
+  var dh=DW.map(function(d){return'<div class="cal-dow">'+d+'</div>';}).join('');
+  var cells='';
+  for(var i=0;i<startDow;i++)cells+='<div class="cal-day empty"></div>';
+  for(var d=1;d<=total;d++){
+    var iso=isoDate(y,m,d),dt=visibleTasks().filter(function(t){return t.deadline===iso;});
+    var cls='cal-day'+(iso===tIso?' today':'')+(iso===S.calDay?' selected':'');
+    var dots=dt.map(function(t){var c=gCo(t.companyId);return'<div class="cal-dot" style="background:'+(c?c.color:'#666')+'"></div>';}).join('');
+    cells+='<div class="'+cls+'" onclick="selDay(\''+iso+'\')"><div class="cal-dn">'+d+'</div>'+(dots?'<div class="cal-dots">'+dots+'</div>':'')+'</div>';
+  }
+  var rem=(7-(startDow+total)%7)%7;for(var i=0;i<rem;i++)cells+='<div class="cal-day empty"></div>';
+  var sel='';
+  if(S.calDay){var st=visibleTasks().filter(function(t){return t.deadline===S.calDay;});var sd=new Date(S.calDay+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});sel='<div class="cal-day-tasks"><h3>'+sd+'</h3>'+(st.length?renderTasks(sortT(st)):'<div style="text-align:center;padding:16px;color:var(--t3);font-size:13px">No tasks scheduled.</div>')+'</div>';}
+  return'<div class="cal-nav"><button class="btn sm" onclick="calPrev()">\u2039 Prev</button><h2>'+MN[m]+' '+y+'</h2><button class="btn sm" onclick="calNext()">Next \u203a</button></div>'+
+    '<div class="cal-grid">'+dh+cells+'</div>'+sel;
+}
+function calPrev(){S.calMonth--;if(S.calMonth<0){S.calMonth=11;S.calYear--;}S.calDay=null;render();}
+function calNext(){S.calMonth++;if(S.calMonth>11){S.calMonth=0;S.calYear++;}S.calDay=null;render();}
+function selDay(iso){S.calDay=S.calDay===iso?null:iso;render();}
+
+// ── Render helpers ────────────────────────────────────────────────────────────
+function renderGroups(tasks){
+  var vc=visibleCos(),g={};
+  vc.forEach(function(c){g[c.id]={co:c,tasks:[]};});
+  g['_']={co:{id:'',name:'No company',color:'#666'},tasks:[]};
+  tasks.forEach(function(t){var k=t.companyId&&gCo(t.companyId)?t.companyId:'_';g[k].tasks.push(t);});
+  var out='';
+  vc.forEach(function(c){var x=g[c.id];if(x&&x.tasks.length)out+=renderGroup(c,sortT(x.tasks));});
+  if(g['_'].tasks.length)out+=renderGroup(g['_'].co,sortT(g['_'].tasks));
+  return out;
+}
+function renderGroup(co,tasks){
+  return'<div class="grp"><div class="gh" style="--gc:'+co.color+'"><span class="dot" style="background:'+co.color+'"></span><span class="gn">'+esc(co.name)+'</span>'+
+    '<span style="font-size:11px;color:var(--t3)">'+tasks.length+' task'+(tasks.length!==1?'s':'')+'</span>'+
+    (co.id&&S.currentUser.role==='admin'?'<span class="ge" onclick="ecoM(\''+co.id+'\')">edit</span>':'')+
+    '</div>'+renderTasks(tasks)+'</div>';
+}
+function renderTasks(tasks){
+  return tasks.map(function(t,i){
+    var subs=t.subtasks||[],sd=subs.filter(function(s){return s.done;}).length,sp=subs.length?Math.round(sd/subs.length*100):0;
+    var st=normSt(t.status),dd=dInfo(t.deadline);
+    var links=t.links||[],atts=t.attachments||[];
+    var pri=t.priority&&PRI[t.priority]?'<span class="tag '+PRI[t.priority].cls+'" title="'+PRI[t.priority].l+'">'+PRI[t.priority].s+'</span>':'';
+    var ubadge='';
+    if(t.assignedTo){var au=gUser(t.assignedTo);if(au){var uc=uCol(au.id);ubadge='<span style="display:inline-flex;align-items:center;gap:3px;background:rgba(127,119,221,.15);color:#a0a0e8;font-size:11px;padding:2px 7px;border-radius:5px;font-weight:500"><span style="width:12px;height:12px;border-radius:50%;background:'+uc+';display:inline-flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#fff">'+ini(au.name)+'</span> '+esc(au.name)+'</span>';}}
+    var stCls=ST_CLS[st]||'t-stodo',stLbl=ST_LBL[st]||st;
+    var ratingRow='';
+    if(st==='done'){
+      var editable=canRate();
+      ratingRow='<div class="rating-row">'+
+        '<span style="font-size:11px;color:var(--t3)">Rating:</span>'+
+        starHtml(t.id,t.rating,editable)+
+        (t.rating?'<span style="font-size:11px;color:#f0a030;font-weight:600">'+t.rating+'/5</span>':'<span style="font-size:11px;color:var(--t3)">'+(editable?'not yet rated':'—')+'</span>')+
+        '</div>';
+    }
+    return'<div class="card'+(st==='done'?' done':'')+'" onclick="etM(\''+t.id+'\')">'+
+      '<div class="cn">#'+(i+1)+'</div><div class="cb">'+
+      '<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:3px"><span class="ct'+(st==='done'?' done':'')+'" style="flex:1">'+esc(t.title)+'</span>'+pri+'</div>'+
+      (t.description?'<div class="cd">'+esc(t.description)+'</div>':'')+
+      (t.notes?'<div style="font-size:12px;color:#666;font-style:italic;line-height:1.4;margin-bottom:4px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">'+esc(t.notes)+'</div>':'')+
+      '<div class="tags"><span class="tag '+stCls+'">'+stLbl+'</span>'+
+      (dd?'<span class="tag '+dd.c+'">'+dd.l+'</span>':'')+ubadge+
+      (subs.length?'<span style="font-size:11px;color:var(--t3)">\u2713 '+sd+'/'+subs.length+'</span>':'')+
+      links.map(function(l){return'<a class="lnkbdg" href="'+esc(l.url)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">\u2197 '+esc(l.label||l.url.replace(/^https?:\/\//,'').split('/')[0])+'</a>';}).join('')+
+      atts.map(function(a){return'<button class="attbdg" onclick="event.stopPropagation();dlAtt(\''+t.id+'\',\''+a.id+'\')">\u21e9 '+esc(a.name)+' <span style="opacity:.6">('+fmtSize(a.size)+')</span></button>';}).join('')+
+      '</div>'+ratingRow+
+      (subs.length?'<div class="prog"><div class="progf'+(sp===100?' full':'')+'" style="width:'+sp+'%"></div></div>':'')+
+      '</div></div>';
+  }).join('');
+}
+function dlAtt(tid,aid){var t=S.tasks.find(function(x){return x.id===tid;});var a=t&&t.attachments&&t.attachments.find(function(x){return x.id===aid;});if(!a)return;var l=document.createElement('a');l.href=a.data;l.download=a.name;document.body.appendChild(l);l.click();document.body.removeChild(l);}
+
+// ── Modals ────────────────────────────────────────────────────────────────────
+function modal(){if(S.modal==='task')return tModal();if(S.modal==='co')return coModal();if(S.modal==='users')return usersModal();if(S.modal==='editUser')return editUserModal();return'';}
+function subRows(){var subs=S.eT?S.eT.subtasks||[]:[];if(!subs.length)return'<div class="nolabel">No subtasks yet</div>';return subs.map(function(s,i){return'<div class="sr"><input type="checkbox" style="width:14px;height:14px;cursor:pointer;accent-color:#e8e8e8" '+(s.done?'checked':'')+' onchange="tSub('+i+')"><span class="srtxt'+(s.done?' done':'')+'" style="flex:1">'+esc(s.text)+'</span><button style="background:none;border:none;cursor:pointer;color:var(--t3);font-size:15px;padding:0 4px" onclick="rSub('+i+')">&times;</button></div>';}).join('');}
+function linkRows(){var links=S.eT?S.eT.links||[]:[];if(!links.length)return'';return links.map(function(l,i){return'<div class="lrow"><span style="color:#378ADD">\u2197</span><div class="ln"><div class="ln-name">'+esc(l.label||'(no label)')+'</div><div class="ln-url">'+esc(l.url)+'</div></div><button class="lx" onclick="rLink('+i+')">&times;</button></div>';}).join('');}
+function attRows(){var atts=S.eT?S.eT.attachments||[]:[];if(!atts.length)return'';return atts.map(function(a,i){return'<div class="lrow"><span style="color:var(--t2)">\u21e9</span><div class="ln"><div class="ln-name">'+esc(a.name)+'</div><div class="ln-url">'+fmtSize(a.size)+(a.type?' \xb7 '+esc(a.type):'')+'</div></div><button class="lx" onclick="rAtt('+i+')">&times;</button></div>';}).join('');}
+
+function tModal(){
+  var t=S.eT||{},isE=!!t.id;
+  var st=normSt(t.status);
+  var coOpts=S.cos.map(function(c){return'<option value="'+c.id+'"'+(t.companyId===c.id?' selected':'')+'>'+esc(c.name)+'</option>';}).join('');
+  var asOpts='<option value="">\u2014 Unassigned \u2014</option>'+S.users.map(function(u){return'<option value="'+u.id+'"'+(t.assignedTo===u.id?' selected':'')+'>'+esc(u.name)+' ('+u.role+')</option>';}).join('');
+  return'<div class="ov" onclick="if(event.target===this)closeM()"><div class="modal">'+
+    '<div class="mh"><h2>'+(isE?'Edit task':'New task')+'</h2><button class="btn sm" style="border:none;font-size:17px;padding:0 4px" onclick="closeM()">&times;</button></div>'+
+    '<div class="mb">'+
+    '<div class="fi"><label>Title *</label><input class="inp" id="mTi" type="text" placeholder="What needs to be done?" value="'+esc(t.title||'')+'"></div>'+
+    '<div class="fi"><label>Description</label><textarea class="ta" id="mDe" placeholder="Add details...">'+esc(t.description||'')+'</textarea></div>'+
+    '<div class="r2">'+
+    '<div class="fi"><label>Company</label><select class="sel" id="mCo"><option value="">\u2014 None \u2014</option>'+coOpts+'</select></div>'+
+    '<div class="fi"><label>Assign to</label><select class="sel" id="mAs">'+asOpts+'</select></div></div>'+
+    '<div class="r2">'+
+    '<div class="fi"><label>Priority</label><select class="sel" id="mPr"><option value="">\u2014 None \u2014</option>'+
+    '<option value="ui"'+(t.priority==='ui'?' selected':'')+'>Urgent &amp; Important</option>'+
+    '<option value="uni"'+(t.priority==='uni'?' selected':'')+'>Urgent, Not Important</option>'+
+    '<option value="niu"'+(t.priority==='niu'?' selected':'')+'>Important, Not Urgent</option></select></div>'+
+    '<div class="fi"><label>Status</label><select class="sel" id="mSt">'+
+    '<option value="assigned"'+(st==='assigned'?' selected':'')+'>Assigned</option>'+
+    '<option value="scheduled"'+(st==='scheduled'?' selected':'')+'>Scheduled</option>'+
+    '<option value="inprogress"'+(st==='inprogress'?' selected':'')+'>In Progress</option>'+
+    '<option value="done"'+(st==='done'?' selected':'')+'>Completed</option>'+
+    '</select></div></div>'+
+    '<div class="fi">'+
+    '<label>Deadline</label>'+
+    '<div style="display:flex;gap:8px;align-items:center">'+
+    '<input class="inp" id="mDl" type="date" value="'+(t.deadline||'')+'" style="flex:1">'+
+    '<button class="btn" onclick="pickDate()" style="padding:6px 12px;font-size:16px;flex-shrink:0" title="Open calendar">\ud83d\udcc5 Pick</button>'+
+    '</div></div>'+
+    '<div class="fi"><label>Notes</label><textarea class="ta" id="mNo" placeholder="Additional notes...">'+esc(t.notes||'')+'</textarea></div>'+
+    '<div class="fi"><label>Subtasks</label><div id="subL" style="margin-bottom:7px">'+subRows()+'</div>'+
+    '<div style="display:flex;gap:6px"><input class="inp" id="nSub" type="text" placeholder="Add subtask..." style="flex:1" onkeydown="if(event.key===\'Enter\'){event.preventDefault();addSub()}"><button class="btn sm" onclick="addSub()">Add</button></div></div>'+
+    '<div class="fi"><label>Links</label><div id="linkL" style="margin-bottom:6px">'+linkRows()+'</div>'+
+    '<div style="display:flex;gap:6px"><input class="inp" id="nLU" type="url" placeholder="https://..." style="flex:2" onkeydown="if(event.key===\'Enter\'){event.preventDefault();addLink()}">'+
+    '<input class="inp" id="nLL" type="text" placeholder="Label (optional)" style="flex:1" onkeydown="if(event.key===\'Enter\'){event.preventDefault();addLink()}">'+
+    '<button class="btn sm" onclick="addLink()">Add</button></div></div>'+
+    '<div class="fi"><label>Attachments <span style="color:var(--t3);font-weight:normal">(max 2 MB each)</span></label>'+
+    '<div id="attL" style="margin-bottom:6px">'+attRows()+'</div><input type="file" id="nAtt" onchange="addAtt(this)">'+
+    '<div class="status-note">'+
+    '<strong>Note:</strong><br>'+
+    '<strong>Assigned</strong> \u2014 the task has not yet been accepted by the user or scheduled for execution.<br>'+
+    '<strong>Scheduled</strong> \u2014 the user has seen and scheduled the task for execution.<br>'+
+    '<strong>In Progress</strong> \u2014 the user has started working on the task.<br>'+
+    '<strong>Completed</strong> \u2014 the user has finished and completed the task.'+
+    '</div></div>'+
+    '</div>'+
+    '<div class="mf"><div>'+(isE?'<button class="btn sm d" onclick="delT()">Delete</button>':'')+'</div>'+
+    '<div style="display:flex;gap:7px"><button class="btn sm" onclick="closeM()">Cancel</button>'+
+    '<button class="btn p sm" onclick="saveT()">'+(isE?'Save changes':'Create task')+'</button></div></div>'+
+    '</div></div>';
+}
+
+function coModal(){
+  var c=S.eC||{color:COLS[0]},isE=!!c.id;
+  var sw=COLS.map(function(col){return'<span class="sw'+(c.color===col?' sel':'')+'" style="background:'+col+'" onclick="selCol(\''+col+'\')"></span>';}).join('');
+  return'<div class="ov" onclick="if(event.target===this)closeM()"><div class="modal" style="max-width:300px">'+
+    '<div class="mh"><h2>'+(isE?'Edit company':'Add company')+'</h2><button class="btn sm" style="border:none;font-size:17px;padding:0 4px" onclick="closeM()">&times;</button></div>'+
+    '<div class="mb"><div class="fi"><label>Name *</label><input class="inp" id="mCN" type="text" placeholder="e.g. Acme Ltd" value="'+esc(c.name||'')+'"></div>'+
+    '<div class="fi"><label>Colour</label><div class="swrow" id="swW">'+sw+'</div></div></div>'+
+    '<div class="mf"><div>'+(isE?'<button class="btn sm d" onclick="delCo()">Delete</button>':'')+'</div>'+
+    '<div style="display:flex;gap:7px"><button class="btn sm" onclick="closeM()">Cancel</button>'+
+    '<button class="btn p sm" onclick="saveCo()">'+(isE?'Save':'Add')+'</button></div></div></div></div>';
+}
+
+function usersModal(){
+  var rows=S.users.map(function(u,i){
+    var col=UCOLS[i%UCOLS.length];
+    var team=u.role==='manager'?S.users.filter(function(x){return x.managerId===u.id;}).map(function(x){return esc(x.name);}).join(', '):'';
+    var mgr=u.managerId?S.users.find(function(x){return x.id===u.managerId;}):null;
+    return'<div class="urow"><div class="uav" style="background:'+col+'">'+ini(u.name)+'</div>'+
+      '<div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:6px"><span style="font-size:13px;font-weight:500">'+esc(u.name)+'</span>'+roleBadge(u.role)+'</div>'+
+      (team?'<div style="font-size:11px;color:var(--t3);margin-top:2px">Team: '+team+'</div>':'')+
+      (mgr?'<div style="font-size:11px;color:var(--t3);margin-top:2px">Reports to: '+esc(mgr.name)+'</div>':'')+
+      '</div><button class="btn sm" onclick="openEditUser(\''+u.id+'\')">Edit</button>'+
+      (u.id!==S.currentUser.id?'<button class="btn sm d" onclick="delUser(\''+u.id+'\')">Remove</button>':'')+
+      '</div>';
+  }).join('');
+  return'<div class="ov" onclick="if(event.target===this)closeM()"><div class="modal" style="max-width:420px">'+
+    '<div class="mh"><h2>\ud83d\udc65 Team Members</h2><button class="btn sm" style="border:none;font-size:17px;padding:0 4px" onclick="closeM()">&times;</button></div>'+
+    '<div class="mb">'+(rows||'<div class="nolabel" style="padding:10px 0;text-align:center">No users yet</div>')+'</div>'+
+    '<div class="mf"><div></div><div style="display:flex;gap:7px"><button class="btn sm" onclick="closeM()">Close</button>'+
+    '<button class="btn p sm" onclick="openNewUser()">+ Add User</button></div></div></div></div>';
+}
+
+function editUserModal(){
+  var u=S.eU||{role:'user'},isNew=!u.id;
+  var mgrOpts='<option value="">\u2014 None \u2014</option>'+S.users.filter(function(x){return x.role==='manager'&&x.id!==u.id;}).map(function(x){return'<option value="'+x.id+'"'+(u.managerId===x.id?' selected':'')+'>'+esc(x.name)+'</option>';}).join('');
+  var subChecks=S.users.filter(function(x){return x.role!=='admin'&&x.id!==u.id;}).map(function(x){var checked=x.managerId===u.id?' checked':'';return'<label style="display:flex;align-items:center;gap:7px;padding:4px 0;font-size:13px;cursor:pointer"><input type="checkbox" id="sub_'+x.id+'"'+checked+' style="width:14px;height:14px;accent-color:#7F77DD">'+esc(x.name)+' '+roleBadge(x.role)+'</label>';}).join('');
+  return'<div class="ov" onclick="if(event.target===this)backToUsers()"><div class="modal" style="max-width:400px">'+
+    '<div class="mh"><h2>'+(isNew?'Add User':'Edit User')+'</h2><button class="btn sm" style="border:none;font-size:17px;padding:0 4px" onclick="backToUsers()">&times;</button></div>'+
+    '<div class="mb">'+
+    '<div class="fi"><label>Full Name *</label><input class="inp" id="euName" type="text" value="'+esc(u.name||'')+'" placeholder="Full name"></div>'+
+    '<div class="r2">'+
+    '<div class="fi"><label>Password'+(isNew?' (default = name)':'')+'</label><input class="inp" id="euPass" type="text" value="'+esc(u.password||'')+'" placeholder="'+(isNew?'Leave blank = use name':'New password')+'"></div>'+
+    '<div class="fi"><label>Role</label><select class="sel" id="euRole" onchange="refreshEuForm()">'+
+    '<option value="user"'+(u.role==='user'?' selected':'')+'>User</option>'+
+    '<option value="manager"'+(u.role==='manager'?' selected':'')+'>Manager</option>'+
+    '<option value="admin"'+(u.role==='admin'?' selected':'')+'>Admin</option>'+
+    '</select></div></div>'+
+    '<div id="euExtra">'+buildEuExtra(u.role,mgrOpts,subChecks)+'</div>'+
+    '</div>'+
+    '<div class="mf"><div>'+(u.id&&u.id!==S.currentUser.id?'<button class="btn sm d" onclick="delUser(\''+u.id+'\');closeM()">Delete</button>':'')+'</div>'+
+    '<div style="display:flex;gap:7px"><button class="btn sm" onclick="backToUsers()">Back</button>'+
+    '<button class="btn p sm" onclick="saveUser()">'+(isNew?'Create User':'Save Changes')+'</button></div></div></div></div>';
+}
+function buildEuExtra(role,mgrOpts,subChecks){
+  if(role==='user')return'<div class="fi"><label>Reports to (Manager)</label><select class="sel" id="euMgr">'+mgrOpts+'</select></div>';
+  if(role==='manager')return'<div class="fi"><label>Team Members</label><div style="background:#151515;border:1px solid var(--b);border-radius:var(--r);padding:8px 10px;max-height:150px;overflow-y:auto">'+(subChecks||'<div class="nolabel">No other users available</div>')+'</div></div>';
+  return'';
+}
+function refreshEuForm(){
+  var role=(document.getElementById('euRole')||{}).value||'user',u=S.eU||{};
+  var mgrOpts='<option value="">\u2014 None \u2014</option>'+S.users.filter(function(x){return x.role==='manager'&&x.id!==u.id;}).map(function(x){return'<option value="'+x.id+'"'+(u.managerId===x.id?' selected':'')+'>'+esc(x.name)+'</option>';}).join('');
+  var subChecks=S.users.filter(function(x){return x.role!=='admin'&&x.id!==u.id;}).map(function(x){var checked=x.managerId===u.id?' checked':'';return'<label style="display:flex;align-items:center;gap:7px;padding:4px 0;font-size:13px;cursor:pointer"><input type="checkbox" id="sub_'+x.id+'"'+checked+' style="width:14px;height:14px;accent-color:#7F77DD">'+esc(x.name)+' '+roleBadge(x.role)+'</label>';}).join('');
+  var el=document.getElementById('euExtra');if(el)el.innerHTML=buildEuExtra(role,mgrOpts,subChecks);
+}
+
+// ── Actions ───────────────────────────────────────────────────────────────────
+function sv(v){S.view=v;S.fUser='all';render();}
+function closeM(){S.modal=null;S.eT=null;S.eC=null;S.eU=null;render();}
+function backToUsers(){S.modal='users';S.eU=null;render();}
+function openUsersModal(){S.modal='users';render();}
+function openNewUser(){S.eU={role:'user'};S.modal='editUser';render();}
+function openEditUser(id){S.eU=Object.assign({},gUser(id));S.modal='editUser';render();}
+function ntM(){
+  var defCo=(S.view!=='all'&&S.view!=='briefing'&&S.view!=='overdue'&&S.view!=='today'&&S.view!=='completed'&&S.view!=='calendar')?S.view:'';
+  var defDl=(S.view==='calendar'&&S.calDay)?S.calDay:'';
+  var defAs=S.currentUser.role==='user'?S.currentUser.id:'';
+  S.modal='task';S.eT={subtasks:[],links:[],attachments:[],companyId:defCo,status:'assigned',deadline:defDl,assignedTo:defAs};render();
+}
+function etM(id){var t=S.tasks.find(function(x){return x.id===id;});if(!t)return;S.modal='task';S.eT=JSON.parse(JSON.stringify(t));if(!S.eT.subtasks)S.eT.subtasks=[];if(!S.eT.links)S.eT.links=[];if(!S.eT.attachments)S.eT.attachments=[];render();}
+function ncoM(){S.modal='co';S.eC={color:COLS[0]};render();}
+function ecoM(id){var c=gCo(id);if(c){S.modal='co';S.eC=Object.assign({},c);render();}}
+function selCol(col){if(!S.eC)return;S.eC.color=col;var el=document.getElementById('swW');if(el)el.innerHTML=COLS.map(function(c){return'<span class="sw'+(c===col?' sel':'')+'" style="background:'+c+'" onclick="selCol(\''+c+'\')"></span>';}).join('');}
+function tSub(i){if(S.eT&&S.eT.subtasks[i]!==undefined){S.eT.subtasks[i].done=!S.eT.subtasks[i].done;refSubs();}}
+function rSub(i){if(S.eT){S.eT.subtasks.splice(i,1);refSubs();}}
+function refSubs(){var el=document.getElementById('subL');if(el)el.innerHTML=subRows();}
+function addSub(){var inp=document.getElementById('nSub'),txt=(inp?inp.value:'').trim();if(!txt||!S.eT)return;S.eT.subtasks=S.eT.subtasks||[];S.eT.subtasks.push({id:uid(),text:txt,done:false});refSubs();if(inp){inp.value='';inp.focus();}}
+function refLinks(){var el=document.getElementById('linkL');if(el)el.innerHTML=linkRows();}
+function rLink(i){if(S.eT){S.eT.links.splice(i,1);refLinks();}}
+function addLink(){var u=document.getElementById('nLU'),l=document.getElementById('nLL');var url=(u?u.value:'').trim();if(!url||!S.eT)return;if(!/^https?:\/\//i.test(url))url='https://'+url;S.eT.links=S.eT.links||[];S.eT.links.push({id:uid(),url:url,label:(l?l.value:'').trim()});refLinks();if(u)u.value='';if(l){l.value='';u&&u.focus();}}
+function refAtts(){var el=document.getElementById('attL');if(el)el.innerHTML=attRows();}
+function rAtt(i){if(S.eT){S.eT.attachments.splice(i,1);refAtts();}}
+function addAtt(input){var f=input&&input.files&&input.files[0];if(!f||!S.eT)return;if(f.size>MAX_FILE){alert('Max 2 MB.');input.value='';return;}var r=new FileReader();r.onload=function(e){S.eT.attachments=S.eT.attachments||[];S.eT.attachments.push({id:uid(),name:f.name,type:f.type||'',size:f.size,data:e.target.result});refAtts();input.value='';};r.onerror=function(){alert('Could not read file.');input.value='';};r.readAsDataURL(f);}
+function saveT(){
+  var ti=((document.getElementById('mTi')||{}).value||'').trim();
+  if(!ti){var el=document.getElementById('mTi');if(el){el.style.borderColor='#e05555';el.focus();}return;}
+  var d={title:ti,description:((document.getElementById('mDe')||{}).value||'').trim(),companyId:(document.getElementById('mCo')||{}).value||'',assignedTo:(document.getElementById('mAs')||{}).value||'',priority:(document.getElementById('mPr')||{}).value||'',deadline:(document.getElementById('mDl')||{}).value||'',status:(document.getElementById('mSt')||{}).value||'assigned',notes:((document.getElementById('mNo')||{}).value||'').trim()};
+  if(S.eT&&S.eT.id){var i=S.tasks.findIndex(function(t){return t.id===S.eT.id;});if(i!==-1)S.tasks[i]=Object.assign({},S.eT,d);}
+  else{S.tasks.push(Object.assign({},d,{id:uid(),subtasks:S.eT?S.eT.subtasks||[]:[],links:S.eT?S.eT.links||[]:[],attachments:S.eT?S.eT.attachments||[]:[],createdAt:Date.now()}));}
+  saveTasks();S.modal=null;S.eT=null;render();
+}
+function delT(){if(!S.eT||!S.eT.id)return;if(!confirm('Delete this task?'))return;S.tasks=S.tasks.filter(function(t){return t.id!==S.eT.id;});saveTasks();S.modal=null;S.eT=null;render();}
+function saveCo(){var name=((document.getElementById('mCN')||{}).value||'').trim();if(!name){var el=document.getElementById('mCN');if(el){el.style.borderColor='#e05555';el.focus();}return;}var color=S.eC?S.eC.color:COLS[0];if(S.eC&&S.eC.id){var i=S.cos.findIndex(function(c){return c.id===S.eC.id;});if(i!==-1)S.cos[i]=Object.assign({},S.cos[i],{name:name,color:color});}else{S.cos.push({id:uid(),name:name,color:color});}saveTasks();S.modal=null;S.eC=null;render();}
+function delCo(){if(!S.eC||!S.eC.id)return;if(!confirm('Delete company?'))return;var id=S.eC.id;S.cos=S.cos.filter(function(c){return c.id!==id;});S.tasks.forEach(function(t){if(t.companyId===id)t.companyId='';});if(S.view===id)S.view='all';saveTasks();S.modal=null;S.eC=null;render();}
+function saveUser(){
+  var name=((document.getElementById('euName')||{}).value||'').trim();
+  var pass=((document.getElementById('euPass')||{}).value||'').trim();
+  var role=(document.getElementById('euRole')||{}).value||'user';
+  if(!name){var el=document.getElementById('euName');if(el){el.style.borderColor='#e05555';el.focus();}return;}
+  var isNew=!S.eU||!S.eU.id;
+  if(isNew&&S.users.find(function(u){return u.name===name;})){alert('Name already in use.');return;}
+  if(!pass)pass=isNew?name:(S.eU?S.eU.password:name);
+  var id=isNew?uid():S.eU.id;
+  var managerId='';
+  if(role==='user'){var mgrEl=document.getElementById('euMgr');managerId=mgrEl?mgrEl.value:'';}
+  if(role==='manager'){S.users.forEach(function(u){var cb=document.getElementById('sub_'+u.id);if(cb){u.managerId=cb.checked?id:'';}});}
+  if(role!=='user')managerId='';
+  if(isNew){S.users.push({id:id,name:name,password:pass,role:role,managerId:managerId});}
+  else{var i=S.users.findIndex(function(u){return u.id===id;});if(i!==-1)S.users[i]=Object.assign({},S.users[i],{name:name,password:pass,role:role,managerId:managerId});}
+  if(S.currentUser&&S.currentUser.id===id){S.currentUser.role=role;saveSession();}
+  saveUsers();backToUsers();
+}
+function delUser(id){if(!confirm('Remove user? Their tasks become unassigned.'))return;S.users=S.users.filter(function(u){return u.id!==id;});S.users.forEach(function(u){if(u.managerId===id)u.managerId='';});S.tasks.forEach(function(t){if(t.assignedTo===id)t.assignedTo='';});saveUsers();saveTasks();if(S.modal==='editUser')backToUsers();else render();}
+function exportData(){var blob=new Blob([JSON.stringify({cos:S.cos,tasks:S.tasks,users:S.users},null,2)],{type:'application/json'});var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='teamtaskos-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);}
+function importData(input){var f=input?input.files[0]:null;if(!f)return;var reader=new FileReader();reader.onload=function(e){try{var d=JSON.parse(e.target.result);if(!Array.isArray(d.cos)||!Array.isArray(d.tasks))throw new Error();if(!confirm('Import? This replaces all data.'))return;S.cos=d.cos;S.tasks=d.tasks;S.users=d.users||[];saveTasks();saveUsers();render();}catch(e){alert('Invalid file.');}input.value='';};reader.readAsText(f);}
+
+load();render();
+</script>
+</body>
+</html>
